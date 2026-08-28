@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LUMEN | Editorial Event & Wedding Cinematography</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0c0f17;
+            --bg-secondary: #131824;
+            --card-bg: rgba(22, 28, 45, 0.7);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --card-hover-border: rgba(255, 90, 95, 0.4);
+
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+
+            --accent: #ff5a5f;
+            --accent-glow: rgba(255, 90, 95, 0.25);
+            --accent-gradient: linear-gradient(135deg, #ff5a5f 0%, #ff8c69 100%);
+
+            --font-heading: 'Space Grotesk', sans-serif;
+            --font-body: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            line-height: 1.6;
+            padding-bottom: 60px;
+        }
+
+        /* Ambient Background Glows */
+        .glow-bg {
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            filter: blur(140px);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.2;
+        }
+
+        .glow-1 {
+            top: 5%;
+            left: -10%;
+            background: #ff5a5f;
+        }
+
+        .glow-2 {
+            bottom: 10%;
+            right: -10%;
+            background: #3b82f6;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: 0 auto;
+            padding: 130px 24px 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 14px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            z-index: 1000;
+            transition: transform 0.3s ease, background 0.3s ease;
+        }
+
+        .logo {
+            font-family: var(--font-heading);
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #ffffff;
+        }
+
+        .nav-book-btn {
+            background: var(--accent-gradient);
+            color: #ffffff !important;
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-weight: 600;
+            box-shadow: 0 4px 20px var(--accent-glow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease !important;
+        }
+
+        .nav-book-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(255, 90, 95, 0.4);
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .brand-tag {
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--accent);
+            background: rgba(255, 90, 95, 0.1);
+            padding: 6px 16px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 90, 95, 0.2);
+            display: inline-block;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+        }
+
+        header h1 {
+            font-family: var(--font-heading);
+            font-size: 3rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin-bottom: 14px;
+            color: #ffffff;
+        }
+
+        header h1 span {
+            color: var(--accent);
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            max-width: 580px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* 3-Tier Pricing Grid */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            align-items: stretch;
+            margin-bottom: 50px;
+        }
+
+        .tier-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 36px 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .tier-card:hover {
+            border-color: var(--card-hover-border);
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .tier-card.featured {
+            border-color: rgba(255, 90, 95, 0.4);
+            background: linear-gradient(180deg, rgba(30, 38, 58, 0.85) 0%, rgba(18, 24, 38, 0.85) 100%);
+            box-shadow: 0 10px 30px rgba(255, 90, 95, 0.15);
+        }
+
+        .tier-card.selected {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent), 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .badge-signature {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent-gradient);
+            color: #ffffff;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 4px 16px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+
+        .tier-name {
+            font-family: var(--font-heading);
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .tier-tagline {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 24px;
+            min-height: 38px;
+        }
+
+        .tier-price {
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .price-currency {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .price-val {
+            font-family: var(--font-heading);
+            font-size: 2.8rem;
+            font-weight: 700;
+            line-height: 1;
+            color: #ffffff;
+        }
+
+        .price-period {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .tier-features {
+            list-style: none;
+            margin-bottom: 30px;
+            flex-grow: 1;
+        }
+
+        .tier-features li {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tier-features li svg {
+            width: 16px;
+            height: 16px;
+            color: var(--accent);
+            flex-shrink: 0;
+        }
+
+        .select-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid var(--card-border);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tier-card:hover .select-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .tier-card.selected .select-btn,
+        .tier-card.featured .select-btn {
+            background: var(--accent-gradient);
+            border-color: transparent;
+            color: #ffffff;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+
+        /* Booking Details Form Container */
+        .booking-section {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 45px;
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .section-title {
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .section-desc {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 15px var(--accent-glow);
+            background: rgba(15, 23, 42, 1);
+        }
+
+        .full-width {
+            grid-column: span 3;
+        }
+
+        .summary-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 25px;
+            border-top: 1px solid var(--card-border);
+            margin-top: 10px;
+        }
+
+        .total-display span {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .total-display strong {
+            font-family: var(--font-heading);
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .submit-cta {
+            background: var(--accent-gradient);
+            color: #ffffff;
+            border: none;
+            padding: 16px 36px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            box-shadow: 0 4px 20px var(--accent-glow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .submit-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(255, 90, 95, 0.4);
+        }
+
+        @media (max-width: 900px) {
+            .pricing-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: span 1;
+            }
+
+            .summary-footer {
+                flex-direction: column;
+                gap: 20px;
+                align-items: stretch;
+            }
+
+            .submit-cta {
+                text-align: center;
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="glow-bg glow-1"></div>
+    <div class="glow-bg glow-2"></div>
+
+    <nav class="navbar">
+        <div class="logo" style="display: flex; align-items: center; gap: 15px;">
+            <a href="javascript:history.back()"
+                style="color: var(--text-secondary); text-decoration: none; font-size: 1rem; transition: color 0.3s ease;"
+                onmouseover="this.style.color='#ffffff'" onmouseout="this.style.color='var(--text-secondary)'">←
+                Back</a>
+            <a href="index.html" style="color: #ffffff; text-decoration: none;">Aryan <span>Studio</span></a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html#home">Home</a></li>
+            <li><a href="index.html#about">About</a></li>
+            <li><a href="gallery.html">Gallery</a></li>
+            <li><a href="index.html#work">Our Work</a></li>
+            <li><a href="index.html#contact">Contact</a></li>
+            <li><a href="booking.html" class="nav-book-btn">Book Now</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <header>
+            <span class="brand-tag">Cinematography & Photography</span>
+            <h1>Capturing Timeless <span>Moments</span></h1>
+            <p>We capture genuine emotions and unforgettable moments through professional
+                photography, thoughtful visual storytelling, and high-quality imagery. From intimate gatherings to
+                grand celebrations, we preserve every special moment with creativity and authenticity.</p>
+        </header>
+
+        <div class="pricing-grid">
+            <div class="tier-card" onclick="selectTierWrapper('Basic', this)">
+                <div>
+                    <div class="tier-name">Basic</div>
+                    <div class="tier-tagline" id="display_tagline_basic">Ideal for short events & quick portraits.</div>
+                    <div class="tier-price">
+                        <span class="price-currency">₹</span>
+                        <span class="price-val" id="display_price_basic">15,000</span>
+                        <span class="price-period">/ event</span>
+                    </div>
+                    <ul class="tier-features" id="display_features_basic">
+                        <!-- Loaded dynamically -->
+                    </ul>
+                </div>
+                <button type="button" class="select-btn">Select Basic</button>
+            </div>
+
+            <div class="tier-card featured selected" onclick="selectTierWrapper('Standard', this)">
+                <div class="badge-signature">Most Popular</div>
+                <div>
+                    <div class="tier-name">Standard</div>
+                    <div class="tier-tagline" id="display_tagline_standard">Perfect for half-day events and ceremonies.</div>
+                    <div class="tier-price">
+                        <span class="price-currency">₹</span>
+                        <span class="price-val" id="display_price_standard">30,000</span>
+                        <span class="price-period">/ event</span>
+                    </div>
+                    <ul class="tier-features" id="display_features_standard">
+                        <!-- Loaded dynamically -->
+                    </ul>
+                </div>
+                <button type="button" class="select-btn">Select Standard</button>
+            </div>
+
+            <div class="tier-card" onclick="selectTierWrapper('Premium', this)">
+                <div>
+                    <div class="tier-name">Premium</div>
+                    <div class="tier-tagline" id="display_tagline_premium">Comprehensive full-day coverage and cinematic video.</div>
+                    <div class="tier-price">
+                        <span class="price-currency">₹</span>
+                        <span class="price-val" id="display_price_premium">50,000</span>
+                        <span class="price-period">/ event</span>
+                    </div>
+                    <ul class="tier-features" id="display_features_premium">
+                        <!-- Loaded dynamically -->
+                    </ul>
+                </div>
+                <button type="button" class="select-btn">Select Premium</button>
+            </div>
+        </div>
+
+        <div class="booking-section">
+            <h2 class="section-title">Reserve Your Date</h2>
+            <p class="section-desc">Complete your reservation details. Our production team will connect within 24 hours
+                to confirm itinerary details.</p>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="name" placeholder="e.g. Eleanor Vance" />
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="email" placeholder="eleanor@example.com" />
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="phone" placeholder="+1 (555) 000-0000" />
+                </div>
+
+                <div class="form-group">
+                    <label>Event Classification</label>
+                    <select id="event-class">
+                        <option>Wedding Ceremony & Reception</option>
+                        <option>Engagement / Pre-Wedding</option>
+                        <option>Gala & Editorial Soirée</option>
+                        <option>Commercial / Brand Event</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Event Date</label>
+                    <input type="date" id="event-date" />
+                </div>
+                <div class="form-group">
+                    <label>Event Location / Venue</label>
+                    <input type="text" id="location" placeholder="City or Venue Name" />
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Aesthetic Vision & Special Notes</label>
+                    <textarea id="notes" rows="3"
+                        placeholder="Tell us about the lighting conditions, venue specifics, or special requests..."></textarea>
+                </div>
+            </div>
+
+            <div class="summary-footer" style="display: flex; justify-content: center;">
+                <button type="button" class="submit-cta" onclick="handleBooking()">Reserve Visual Team</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Set default date picker to upcoming weekend
+        const dateInput = document.getElementById('event-date');
+        const futureDate = new Date();
+        futureDate.setDate(futureDate.getDate() + 14);
+        dateInput.value = futureDate.toISOString().split('T')[0];
+
+        let selectedPackage = "Standard"; // default
+        let priceBasicVal = '₹15,000';
+        let priceStandardVal = '₹30,000';
+        let pricePremiumVal = '₹50,000';
+
+        window.onload = async () => {
+            try {
+                const res = await fetch('/api/settings');
+                if (res.ok) {
+                    const settings = await res.json();
+                    
+                    priceBasicVal = settings.price_basic || priceBasicVal;
+                    priceStandardVal = settings.price_standard || priceStandardVal;
+                    pricePremiumVal = settings.price_premium || pricePremiumVal;
+                    
+                    document.getElementById('display_price_basic').textContent = priceBasicVal.replace('₹', '');
+                    document.getElementById('display_price_standard').textContent = priceStandardVal.replace('₹', '');
+                    document.getElementById('display_price_premium').textContent = pricePremiumVal.replace('₹', '');
+
+                    if (settings.tagline_basic) document.getElementById('display_tagline_basic').textContent = settings.tagline_basic;
+                    if (settings.tagline_standard) document.getElementById('display_tagline_standard').textContent = settings.tagline_standard;
+                    if (settings.tagline_premium) document.getElementById('display_tagline_premium').textContent = settings.tagline_premium;
+
+                    if (settings.features_basic) document.getElementById('display_features_basic').innerHTML = generateFeaturesHTML(settings.features_basic);
+                    if (settings.features_standard) document.getElementById('display_features_standard').innerHTML = generateFeaturesHTML(settings.features_standard);
+                    if (settings.features_premium) document.getElementById('display_features_premium').innerHTML = generateFeaturesHTML(settings.features_premium);
+                }
+            } catch(e) {}
+        };
+
+        function generateFeaturesHTML(featuresStr) {
+            if (!featuresStr) return '';
+            const items = featuresStr.split('\n').filter(l => l.trim() !== '');
+            return items.map(item => `
+                <li><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M5 13l4 4L19 7" />
+                    </svg> ${item}</li>
+            `).join('');
+        }
+
+        function selectTierWrapper(type, element) {
+            if (type === 'Basic') selectTier('Basic', priceBasicVal, element);
+            if (type === 'Standard') selectTier('Standard', priceStandardVal, element);
+            if (type === 'Premium') selectTier('Premium', pricePremiumVal, element);
+        }
+
+        function selectTier(name, price, cardElement) {
+            document.querySelectorAll('.tier-card').forEach(card => card.classList.remove('selected'));
+            cardElement.classList.add('selected');
+            selectedPackage = name;
+        }
+
+        async function handleBooking() {
+            const btn = document.querySelector('.submit-cta');
+            
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const eventClass = document.getElementById('event-class').value;
+            const eventDate = document.getElementById('event-date').value;
+            const location = document.getElementById('location').value;
+            const notes = document.getElementById('notes').value;
+
+            if (!name || !email || !phone) {
+                alert("Please fill out your Name, Email, and Phone number.");
+                return;
+            }
+
+            btn.textContent = "Reserving...";
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/api/book', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name, email, phone, eventClass, eventDate, location, notes, package: selectedPackage
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    alert(`Thank you, ${name}! Your inquiry for the ${selectedPackage} package has been reserved. We will contact you soon.`);
+                    // clear form
+                    document.getElementById('name').value = '';
+                    document.getElementById('email').value = '';
+                    document.getElementById('phone').value = '';
+                    document.getElementById('location').value = '';
+                    document.getElementById('notes').value = '';
+                } else {
+                    alert(`Error: ${result.error}`);
+                }
+            } catch (e) {
+                alert("Failed to submit booking. Please make sure the server is running.");
+            } finally {
+                btn.textContent = "Reserve Visual Team";
+                btn.disabled = false;
+            }
+        }
+    </script>
+    <script src="script.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aryan Studio - Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .admin-section {
+            padding: 140px 8% 80px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .admin-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .form-group input[type="text"], 
+        .form-group input[type="password"],
+        .form-group input[type="file"] {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input[type="file"] {
+            padding: 12px;
+        }
+
+        .form-group input:focus {
+            border-color: var(--accent);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--accent);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            background: #ff3b41;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 90, 95, 0.4);
+        }
+
+        .status-message {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        
+        .success { color: #4ade80; font-weight: 600; }
+        .error { color: #f87171; font-weight: 600; }
+        
+        #admin-view {
+            display: none;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .logout-btn {
+            background: none;
+            border: 1px solid var(--text-secondary);
+            color: var(--text-secondary);
+            padding: 6px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            border-color: #ffffff;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+    <div class="glow-bg glow-1"></div>
+    <div class="glow-bg glow-2"></div>
+
+    <nav class="navbar">
+        <div class="logo" style="display: flex; align-items: center; gap: 15px;">
+            <a href="index.html" style="color: #ffffff; text-decoration: none;">Aryan <span>Studio</span></a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="gallery.html">Gallery</a></li>
+            <li id="logout-container" style="display: none;"><button class="logout-btn" onclick="logout()">Logout</button></li>
+        </ul>
+    </nav>
+
+    <section class="admin-section">
+        
+        <!-- Login View -->
+        <div class="admin-card" id="login-view">
+            <h2 class="section-title" style="margin-bottom: 10px; text-align: center; font-size: 2rem;">Admin Login</h2>
+            <p style="text-align: center; color: var(--text-secondary); margin-bottom: 30px;">Enter your password to access the dashboard.</p>
+            
+            <form id="login-form">
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" required placeholder="Enter password">
+                </div>
+                <button type="submit" class="submit-btn" id="login-btn">Login</button>
+                <div id="login-status" class="status-message"></div>
+            </form>
+        </div>
+
+        <!-- Admin View -->
+        <div id="admin-view" style="display:none;">
+            <!-- Upload Card -->
+            <div class="admin-card">
+                <h2 class="section-title" style="margin-bottom: 10px; text-align: center; font-size: 1.8rem;">Upload Photo</h2>
+                <form id="upload-form">
+                    <div class="form-group">
+                        <label>Select Photo(s)</label>
+                        <input type="file" id="photo" name="photo" accept="image/*" multiple required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description (Alt Text)</label>
+                        <input type="text" id="altText" name="altText" placeholder="e.g. Wedding Photography" required>
+                    </div>
+                    <button type="submit" class="submit-btn" id="upload-btn">Upload to Gallery</button>
+                    <div id="upload-status" class="status-message"></div>
+                </form>
+            </div>
+
+            <!-- Settings Card -->
+            <div class="admin-card" style="max-width: 800px;">
+                <h2 class="section-title" style="margin-bottom: 10px; text-align: center; font-size: 1.8rem;">Package Settings</h2>
+                <form id="settings-form">
+                    
+                    <div class="form-group">
+                        <label>Select Package to Edit</label>
+                        <select id="package_select" style="width: 100%; padding: 15px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: var(--text-primary); font-family: 'Plus Jakarta Sans', sans-serif; outline: none;">
+                            <option value="basic" style="color: #000;">Basic Package</option>
+                            <option value="standard" style="color: #000;">Standard Package</option>
+                            <option value="premium" style="color: #000;">Premium Package</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Price</label>
+                        <input type="text" id="package_price" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Tagline (Description)</label>
+                        <input type="text" id="package_tagline" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Features (One per line)</label>
+                        <textarea id="package_features" rows="5" required style="width: 100%; padding: 15px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: var(--text-primary); font-family: 'Plus Jakarta Sans', sans-serif; resize: vertical; outline: none;"></textarea>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="settings-btn">Save Package</button>
+                    <div id="settings-status" class="status-message"></div>
+                </form>
+            </div>
+        </div>
+
+    </section>
+
+    <script>
+        const loginView = document.getElementById('login-view');
+        const adminView = document.getElementById('admin-view');
+        const logoutContainer = document.getElementById('logout-container');
+
+        // Check auth on load
+        window.onload = async () => {
+            const token = localStorage.getItem('adminToken');
+            if (token) {
+                // Verify token by fetching settings
+                try {
+                    const res = await fetch('/api/settings');
+                    if (res.ok) {
+                        const settings = await res.json();
+                        populateSettings(settings);
+                        showAdmin();
+                    } else {
+                        logout();
+                    }
+                } catch (e) {
+                    logout();
+                }
+            } else {
+                showLogin();
+            }
+        };
+
+        let globalSettings = {};
+
+        function populateSettings(settings) {
+            globalSettings = settings;
+            loadSelectedPackage();
+        }
+
+        function loadSelectedPackage() {
+            const pkg = document.getElementById('package_select').value;
+            document.getElementById('package_price').value = globalSettings[`price_${pkg}`] || '';
+            document.getElementById('package_tagline').value = globalSettings[`tagline_${pkg}`] || '';
+            document.getElementById('package_features').value = globalSettings[`features_${pkg}`] || '';
+        }
+
+        document.getElementById('package_select').addEventListener('change', loadSelectedPackage);
+
+        function showAdmin() {
+            loginView.style.display = 'none';
+            adminView.style.display = 'flex';
+            logoutContainer.style.display = 'block';
+        }
+
+        function showLogin() {
+            loginView.style.display = 'block';
+            adminView.style.display = 'none';
+            logoutContainer.style.display = 'none';
+        }
+
+        function logout() {
+            localStorage.removeItem('adminToken');
+            showLogin();
+        }
+
+        // Handle Login
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const pwd = document.getElementById('password').value;
+            const statusMsg = document.getElementById('login-status');
+            const btn = document.getElementById('login-btn');
+            
+            btn.textContent = 'Verifying...';
+            statusMsg.textContent = '';
+            
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: pwd })
+                });
+                if (res.ok) {
+                    localStorage.setItem('adminToken', pwd);
+                    const settingsRes = await fetch('/api/settings');
+                    populateSettings(await settingsRes.json());
+                    showAdmin();
+                    document.getElementById('password').value = '';
+                } else {
+                    statusMsg.innerHTML = '<span class="error">Not allowed.</span>';
+                }
+            } catch (err) {
+                statusMsg.innerHTML = '<span class="error">Server error.</span>';
+            } finally {
+                btn.textContent = 'Login';
+            }
+        });
+
+        // Handle Upload
+        document.getElementById('upload-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fileInput = document.getElementById('photo');
+            const altInput = document.getElementById('altText');
+            const submitBtn = document.getElementById('upload-btn');
+            const statusMsg = document.getElementById('upload-status');
+            
+            if (fileInput.files.length === 0) return;
+            
+            const formData = new FormData();
+            for (let i = 0; i < fileInput.files.length; i++) {
+                formData.append('photo', fileInput.files[i]);
+            }
+            formData.append('altText', altInput.value);
+            
+            submitBtn.textContent = 'Uploading...';
+            submitBtn.disabled = true;
+            statusMsg.textContent = '';
+            
+            try {
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    headers: { 'X-Admin-Password': localStorage.getItem('adminToken') },
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    statusMsg.innerHTML = `<span class="success">✓ ${fileInput.files.length} Photo(s) uploaded successfully!</span>`;
+                    fileInput.value = '';
+                    altInput.value = '';
+                } else {
+                    statusMsg.innerHTML = `<span class="error">Not allowed.</span>`;
+                }
+            } catch (err) {
+                statusMsg.innerHTML = '<span class="error">Failed to upload.</span>';
+            } finally {
+                submitBtn.textContent = 'Upload to Gallery';
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Handle Settings Update
+        document.getElementById('settings-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const submitBtn = document.getElementById('settings-btn');
+            const statusMsg = document.getElementById('settings-status');
+            
+            const pkg = document.getElementById('package_select').value;
+            const payload = {
+                [`price_${pkg}`]: document.getElementById('package_price').value,
+                [`tagline_${pkg}`]: document.getElementById('package_tagline').value,
+                [`features_${pkg}`]: document.getElementById('package_features').value
+            };
+            
+            // update local settings buffer
+            globalSettings[`price_${pkg}`] = payload[`price_${pkg}`];
+            globalSettings[`tagline_${pkg}`] = payload[`tagline_${pkg}`];
+            globalSettings[`features_${pkg}`] = payload[`features_${pkg}`];
+            
+            submitBtn.textContent = 'Saving...';
+            submitBtn.disabled = true;
+            statusMsg.textContent = '';
+            
+            try {
+                const response = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'X-Admin-Password': localStorage.getItem('adminToken') 
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (response.ok) {
+                    statusMsg.innerHTML = '<span class="success">✓ Prices saved successfully!</span>';
+                } else {
+                    statusMsg.innerHTML = `<span class="error">Not allowed.</span>`;
+                }
+            } catch (err) {
+                statusMsg.innerHTML = '<span class="error">Failed to save settings.</span>';
+            } finally {
+                submitBtn.textContent = 'Save Prices';
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
