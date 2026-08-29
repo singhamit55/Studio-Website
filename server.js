@@ -17,8 +17,14 @@ const db = new sqlite3.Database(path.join(__dirname, 'database.sqlite'), (err) =
             db.run(`CREATE TABLE IF NOT EXISTS gallery (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 src TEXT NOT NULL,
-                alt TEXT
+                alt TEXT,
+                category TEXT DEFAULT 'Photography'
             )`);
+
+            // Migrate old DB to include category
+            db.run(`ALTER TABLE gallery ADD COLUMN category TEXT DEFAULT 'Photography'`, (err) => {
+                // Ignore error if column already exists
+            });
             
             db.run(`CREATE TABLE IF NOT EXISTS bookings (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -104,6 +110,11 @@ const upload = multer({ storage: storage });
 app.use(express.json());
 app.use(express.static(__dirname));
 
+// Clean URL routes
+app.get('/gallery', (req, res) => res.sendFile(path.join(__dirname, 'gallery.html')));
+app.get('/booking', (req, res) => res.sendFile(path.join(__dirname, 'booking.html')));
+app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
+
 // Login Endpoint
 app.post('/api/login', (req, res) => {
     if (req.body.password === ADMIN_PASSWORD) {
@@ -158,19 +169,45 @@ app.post('/api/upload', authMiddleware, upload.array('photo', 20), (req, res) =>
     if (!req.files || req.files.length === 0) return res.status(400).json({ error: 'No files uploaded.' });
 
     const altText = req.body.altText || 'Studio Photography';
+    const category = req.body.category || 'Photography';
     const entries = [];
     
     db.serialize(() => {
-        const stmt = db.prepare("INSERT INTO gallery (src, alt) VALUES (?, ?)");
+        const stmt = db.prepare("INSERT INTO gallery (src, alt, category) VALUES (?, ?, ?)");
         req.files.forEach(file => {
             const imagePath = `Image/${file.filename}`;
-            stmt.run([imagePath, altText], function(err) {
-                if (!err) entries.push({ id: this.lastID, src: imagePath, alt: altText });
+            stmt.run([imagePath, altText, category], function(err) {
+                if (!err) entries.push({ id: this.lastID, src: imagePath, alt: altText, category: category });
             });
         });
         stmt.finalize((err) => {
             if (err) return res.status(500).json({ error: 'Failed to save to database.' });
             res.json({ message: 'Success', entries });
+        });
+    });
+});
+
+// API Endpoint: Delete image (Protected)
+app.delete('/api/gallery/:id', authMiddleware, (req, res) => {
+    const id = req.params.id;
+    // First get the image path
+    db.get("SELECT src FROM gallery WHERE id = ?", [id], (err, row) => {
+        if (err || !row) {
+            return res.status(404).json({ error: 'Image not found.' });
+        }
+        
+        const imagePath = path.join(__dirname, row.src);
+        
+        // Delete from DB
+        db.run("DELETE FROM gallery WHERE id = ?", [id], (err) => {
+            if (err) return res.status(500).json({ error: 'Failed to delete from database.' });
+            
+            // Delete physical file (ignoring errors if file doesn't exist)
+            fs.unlink(imagePath, (unlinkErr) => {
+                if (unlinkErr) console.error("Could not delete physical file:", unlinkErr);
+            });
+            
+            res.json({ message: 'Deleted successfully' });
         });
     });
 });

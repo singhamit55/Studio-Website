@@ -44,13 +44,9 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('scroll', () => {
         let scrollTop = window.scrollY || document.documentElement.scrollTop;
         
-        if (scrollTop > 50) {
-            navbar.style.background = 'rgba(15, 23, 42, 0.4)';
-            navbar.style.backdropFilter = 'blur(10px)';
-        } else {
-            navbar.style.background = 'transparent';
-            navbar.style.backdropFilter = 'none';
-        }
+        // Keep navbar transparent always
+        navbar.style.background = 'transparent';
+        navbar.style.backdropFilter = 'none';
         
         if (scrollTop > lastScrollTop && scrollTop > 100) {
             navbar.style.transform = 'translateY(-100%)';
@@ -87,4 +83,19 @@ function handleBooking() {
     if (summaryName) {
         alert(`Thank you! Your inquiry for ${summaryName.textContent} has been initiated.`);
     }
+}
+
+// Tab Logic
+function openAboutTab(evt, tabName) {
+    let i, tabcontent, tablinks;
+    tabcontent = document.getElementsByClassName("tab-content");
+    for (i = 0; i < tabcontent.length; i++) {
+        tabcontent[i].style.display = "none";
+    }
+    tablinks = document.getElementsByClassName("tab-btn");
+    for (i = 0; i < tablinks.length; i++) {
+        tablinks[i].className = tablinks[i].className.replace(" active", "");
+    }
+    document.getElementById(tabName).style.display = "block";
+    evt.currentTarget.className += " active";
 }

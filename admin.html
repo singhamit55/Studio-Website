@@ -8,6 +8,12 @@
     <link rel="stylesheet" href="styles.css">
     <style>
         .admin-section {
+            background-color: #000;
+            background-image: url('Image/admin-bg.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
             padding: 140px 8% 80px;
             min-height: 100vh;
             display: flex;
@@ -118,16 +124,12 @@
     </style>
 </head>
 <body>
-    <div class="glow-bg glow-1"></div>
-    <div class="glow-bg glow-2"></div>
-
     <nav class="navbar">
-        <div class="logo" style="display: flex; align-items: center; gap: 15px;">
-            <a href="index.html" style="color: #ffffff; text-decoration: none;">Aryan <span>Studio</span></a>
+        <div class="logo" style="display: flex; align-items: center;">
+            <img src="Image/logo.png" alt="Aryan Studio Logo" style="height: 75px; width: auto; object-fit: contain;">
         </div>
-        <ul class="nav-links">
-            <li><a href="index.html">Home</a></li>
-            <li><a href="gallery.html">Gallery</a></li>
+        <ul class="nav-links" style="display: flex; align-items: center; gap: 20px;">
+            <li><a href="index.html" style="background: #ffaa00; color: #000; padding: 10px 25px; border-radius: 30px; font-weight: bold; text-decoration: none;">Back</a></li>
             <li id="logout-container" style="display: none;"><button class="logout-btn" onclick="logout()">Logout</button></li>
         </ul>
     </nav>
@@ -150,8 +152,17 @@
         </div>
 
         <!-- Admin View -->
-        <div id="admin-view" style="display:none;">
-            <!-- Upload Card -->
+        <div id="admin-view" style="display:none; flex-direction: column; align-items: center; width: 100%;">
+            
+            <!-- Admin Tabs -->
+            <div class="admin-tabs" style="display: flex; gap: 20px; margin-bottom: 30px;">
+                <button onclick="switchTab('upload')" id="tab-upload" style="background: #ffaa00; color: #000; border: none; padding: 10px 30px; border-radius: 30px; cursor: pointer; font-weight: bold; font-family: 'Plus Jakarta Sans', sans-serif;">Upload Image</button>
+                <button onclick="switchTab('settings')" id="tab-settings" style="background: transparent; color: #ffaa00; border: 1px solid #ffaa00; padding: 10px 30px; border-radius: 30px; cursor: pointer; font-weight: bold; font-family: 'Plus Jakarta Sans', sans-serif;">Package Setting</button>
+            </div>
+
+            <!-- Upload Container -->
+            <div id="view-upload" style="display: flex; flex-direction: column; gap: 30px; width: 100%; align-items: center;">
+                <!-- Upload Card -->
             <div class="admin-card">
                 <h2 class="section-title" style="margin-bottom: 10px; text-align: center; font-size: 1.8rem;">Upload Photo</h2>
                 <form id="upload-form">
@@ -163,12 +174,42 @@
                         <label>Description (Alt Text)</label>
                         <input type="text" id="altText" name="altText" placeholder="e.g. Wedding Photography" required>
                     </div>
-                    <button type="submit" class="submit-btn" id="upload-btn">Upload to Gallery</button>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="category" name="category" style="width: 100%; padding: 15px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: var(--text-primary); outline: none;">
+                            <option value="Photography" style="color: #000;">Photography</option>
+                            <option value="Wedding" style="color: #000;">Wedding</option>
+                            <option value="Events" style="color: #000;">Events</option>
+                            <option value="Studio Image" style="color: #000;">Studio Image</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; gap: 15px; margin-top: 10px;">
+                        <button type="submit" class="submit-btn" id="upload-btn" style="flex: 1; margin-top: 0;">Upload to Gallery</button>
+                        <button type="button" class="submit-btn" style="flex: 1; margin-top: 0;" onclick="showManageGallery()">Manage / Delete Images</button>
+                    </div>
                     <div id="upload-status" class="status-message"></div>
                 </form>
             </div>
+            </div> <!-- End view-upload -->
 
-            <!-- Settings Card -->
+            <!-- Delete/Manage Gallery Container -->
+            <div id="view-delete" style="display: none; flex-direction: column; gap: 30px; width: 100%; align-items: center;">
+
+            <!-- Manage Gallery Card -->
+            <div class="admin-card" id="manage-gallery-card" style="max-width: 1000px; width: 100%;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 class="section-title" style="margin: 0; font-size: 1.8rem;">Manage Gallery</h2>
+                    <button type="button" onclick="switchTab('upload')" style="background: transparent; color: #ffaa00; border: 1px solid #ffaa00; padding: 8px 15px; border-radius: 8px; cursor: pointer;">← Back to Upload</button>
+                </div>
+                <div id="admin-gallery-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px;">
+                    <!-- Gallery items injected here -->
+                </div>
+            </div>
+            </div> <!-- End view-delete -->
+
+            <!-- Settings Container -->
+            <div id="view-settings" style="display: none; flex-direction: column; width: 100%; align-items: center;">
+                <!-- Settings Card -->
             <div class="admin-card" style="max-width: 800px;">
                 <h2 class="section-title" style="margin-bottom: 10px; text-align: center; font-size: 1.8rem;">Package Settings</h2>
                 <form id="settings-form">
@@ -198,6 +239,9 @@
                     <div id="settings-status" class="status-message"></div>
                 </form>
             </div>
+            
+            </div> <!-- End view-settings -->
+            
         </div>
 
     </section>
@@ -249,6 +293,56 @@
             loginView.style.display = 'none';
             adminView.style.display = 'flex';
             logoutContainer.style.display = 'block';
+            loadAdminGallery();
+        }
+
+        function showManageGallery() {
+            document.getElementById('view-upload').style.display = 'none';
+            document.getElementById('view-settings').style.display = 'none';
+            document.getElementById('view-delete').style.display = 'flex';
+            
+            // Remove active styles from top tabs
+            document.getElementById('tab-upload').style.background = 'transparent';
+            document.getElementById('tab-upload').style.color = '#ffaa00';
+            document.getElementById('tab-upload').style.border = '1px solid #ffaa00';
+            
+            document.getElementById('tab-settings').style.background = 'transparent';
+            document.getElementById('tab-settings').style.color = '#ffaa00';
+            document.getElementById('tab-settings').style.border = '1px solid #ffaa00';
+        }
+
+        function switchTab(tab) {
+            const btnUpload = document.getElementById('tab-upload');
+            const btnSettings = document.getElementById('tab-settings');
+            const viewUpload = document.getElementById('view-upload');
+            const viewSettings = document.getElementById('view-settings');
+            const viewDelete = document.getElementById('view-delete');
+
+            if (tab === 'upload') {
+                btnUpload.style.background = '#ffaa00';
+                btnUpload.style.color = '#000';
+                btnUpload.style.border = 'none';
+                
+                btnSettings.style.background = 'transparent';
+                btnSettings.style.color = '#ffaa00';
+                btnSettings.style.border = '1px solid #ffaa00';
+
+                viewUpload.style.display = 'flex';
+                viewSettings.style.display = 'none';
+                viewDelete.style.display = 'none';
+            } else if (tab === 'settings') {
+                btnSettings.style.background = '#ffaa00';
+                btnSettings.style.color = '#000';
+                btnSettings.style.border = 'none';
+                
+                btnUpload.style.background = 'transparent';
+                btnUpload.style.color = '#ffaa00';
+                btnUpload.style.border = '1px solid #ffaa00';
+
+                viewSettings.style.display = 'flex';
+                viewUpload.style.display = 'none';
+                viewDelete.style.display = 'none';
+            }
         }
 
         function showLogin() {
@@ -299,6 +393,7 @@
             e.preventDefault();
             const fileInput = document.getElementById('photo');
             const altInput = document.getElementById('altText');
+            const categoryInput = document.getElementById('category');
             const submitBtn = document.getElementById('upload-btn');
             const statusMsg = document.getElementById('upload-status');
             
@@ -309,6 +404,7 @@
                 formData.append('photo', fileInput.files[i]);
             }
             formData.append('altText', altInput.value);
+            formData.append('category', categoryInput.value);
             
             submitBtn.textContent = 'Uploading...';
             submitBtn.disabled = true;
@@ -382,6 +478,59 @@
                 submitBtn.disabled = false;
             }
         });
+
+        // Load and Render Admin Gallery
+        async function loadAdminGallery() {
+            try {
+                const res = await fetch('/api/gallery');
+                const items = await res.json();
+                const grid = document.getElementById('admin-gallery-grid');
+                grid.innerHTML = '';
+                
+                if(items.length === 0) {
+                    grid.innerHTML = '<p style="color: #999;">No images uploaded yet.</p>';
+                    return;
+                }
+
+                items.forEach(item => {
+                    const div = document.createElement('div');
+                    div.style = 'position: relative; height: 150px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);';
+                    div.innerHTML = `
+                        <img src="${item.src}" style="width: 100%; height: 100%; object-fit: cover;">
+                        <button onclick="deleteGalleryImage(${item.id}, this)" style="position: absolute; top: 5px; right: 5px; background: rgba(255,0,0,0.8); color: white; border: none; border-radius: 4px; padding: 4px 8px; cursor: pointer; font-size: 0.8rem;">Delete</button>
+                    `;
+                    grid.appendChild(div);
+                });
+            } catch (e) {
+                console.error("Failed to load admin gallery", e);
+            }
+        }
+
+        // Delete Gallery Image
+        async function deleteGalleryImage(id, btnElement) {
+            if(!confirm("Are you sure you want to delete this image?")) return;
+            
+            // Immediately remove the card from the screen so the space collapses instantly
+            const card = btnElement.parentElement;
+            card.style.display = 'none';
+            
+            try {
+                const res = await fetch('/api/gallery/' + id, {
+                    method: 'DELETE',
+                    headers: { 'X-Admin-Password': localStorage.getItem('adminToken') }
+                });
+                
+                if (res.ok) {
+                    card.remove(); // permanently remove from DOM
+                } else {
+                    card.style.display = 'block'; // put it back if server failed
+                    alert("Failed to delete image.");
+                }
+            } catch (e) {
+                card.style.display = 'block'; // put it back if error
+                alert("Error deleting image.");
+            }
+        }
     </script>
 </body>
 </html>
