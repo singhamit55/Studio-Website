@@ -763,7 +763,7 @@ footer {
     .about-section,
     .work-section,
     .contact-section {
-        background-size: cover;
+        background-size: 100% 100%;
     }
 
     .hero-title {
@@ -810,8 +810,9 @@ footer {
 
 @media (max-width: 768px) {
     .navbar {
-        width: calc(100% - 40px);
-        top: 15px;
+        width: 100%;
+        top: 10px;
+        padding: 10px 15px;
     }
 
     .hamburger {
