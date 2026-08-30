@@ -41,13 +41,56 @@
                 Capture your <strong>beautiful moments</strong> with <span>Aryan Studio</span>
             </h1>
             <div class="hero-cta-wrapper">
-                <a href="#work" class="hero-btn">Our Work</a>
+                <a href="gallery.html" class="hero-btn">Gallery</a>
                 <a href="booking.html" class="hero-btn">Book Now</a>
             </div>
             <div class="badge-pill">
                 <span class="badge-dot"></span>
                 <p class="hero-subtitle">Professional Photography & Studio Services</p>
             </div>
+
+            <div style="margin-top: 40px; display: flex; justify-content: flex-start;">
+                <div style="position: relative; display: inline-flex; gap: 20px; align-items: center;">
+                    <!-- Connecting Line -->
+                    <div
+                        style="position: absolute; top: 50%; left: -20px; right: -20px; height: 1px; background: var(--accent); z-index: 0; transform: translateY(-50%); opacity: 0.5;">
+                    </div>
+
+                    <!-- Icons -->
+                    <div class="timeline-line"></div>
+                    <a href="https://www.facebook.com" class="dash-icon" target="_blank" aria-label="Facebook"><i
+                            class="fab fa-facebook-f" style="color: #ffaa00; font-size: 18px;"></i></a>
+                    <a href="https://www.instagram.com" class="dash-icon" target="_blank" aria-label="Instagram"><i
+                            class="fab fa-instagram" style="color: #ffaa00; font-size: 18px;"></i></a>
+                    <a href="https://wa.me/9779807154274" class="dash-icon" target="_blank" aria-label="WhatsApp"><i
+                            class="fab fa-whatsapp" style="color: #ffaa00; font-size: 18px;"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <style>
+            .custom-hero-icon {
+                width: 50px;
+                height: 50px;
+                border-radius: 50%;
+                border: 1.5px solid var(--accent);
+                background: #050505;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 1;
+                text-decoration: none;
+                cursor: pointer;
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+                font-size: 18px;
+                color: var(--accent);
+            }
+
+            .custom-hero-icon:hover {
+                transform: scale(1.1);
+                box-shadow: 0 0 15px rgba(255, 170, 0, 0.4);
+            }
+        </style>
         </div>
     </section>
 
@@ -127,25 +170,12 @@
                 <h2 class="section-title">Contact Us</h2>
             </div>
 
-            <div class="dashboard-ui">
-                <!-- Left Sidebar -->
-                <div class="dash-sidebar">
-                    <div class="timeline-line"></div>
-                    <a href="https://www.facebook.com" class="dash-icon" target="_blank" aria-label="Facebook"><i
-                            class="fab fa-facebook-f" style="color: #ffaa00; font-size: 18px;"></i></a>
-                    <a href="https://www.instagram.com" class="dash-icon" target="_blank" aria-label="Instagram"><i
-                            class="fab fa-instagram" style="color: #ffaa00; font-size: 18px;"></i></a>
-                    <a href="https://wa.me/9779807154274" class="dash-icon" target="_blank" aria-label="WhatsApp"><i
-                            class="fab fa-whatsapp" style="color: #ffaa00; font-size: 18px;"></i></a>
-                    <a href="#about" class="dash-icon" aria-label="Profile"><i class="fas fa-user"
-                            style="color: #ffaa00; font-size: 18px;"></i></a>
-                </div>
-
-                <!-- Center Content -->
-                <div class="dash-center">
-
+            <div style="display: flex; flex-direction: column; align-items: flex-start; background: transparent; padding: 20px 0;">
+                <div style="text-align: left; width: 100%; max-width: 400px;">
                     <h2 class="dash-headline">CONTACT US</h2>
                     <p class="dash-subtext">Reach out to Aryan Studio for bookings and inquiries.</p>
+                    
+                    <hr style="border: 0; border-bottom: 1px solid var(--accent); opacity: 0.3; margin: 15px 0; width: 100%;">
 
                     <ul class="dash-list">
                         <li><span class="dot"></span> <span class="text">Call: +977 9807154274</span></li>
@@ -153,22 +183,47 @@
                         <li><span class="dot"></span> <span class="text">Simraungadh, Nepal</span></li>
                         <li><span class="dot"></span> <span class="text">Open 9AM - 6PM</span></li>
                     </ul>
+                    
+                    <div style="margin-top: 30px; display: flex; gap: 20px; align-items: flex-start;">
+                        
+                        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                            <a href="feedback.html" class="dash-icon" aria-label="Feedback"><i class="fas fa-heart" style="color: #ffaa00; font-size: 18px;"></i></a>
+                            <span style="font-size: 0.75rem; color: var(--text-secondary);">Feedback</span>
+                        </div>
+                        
+                        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                            <a href="introduction.html" class="dash-icon" aria-label="Introduction"><i class="fas fa-user" style="color: #ffaa00; font-size: 18px;"></i></a>
+                            <span style="font-size: 0.75rem; color: var(--text-secondary);">Intro</span>
+                        </div>
+                        
+                        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                            <div class="dash-icon" onclick="document.getElementById('map-modal').style.display='flex'" style="cursor: pointer;" aria-label="Map">
+                                <i class="fas fa-map-marker-alt" style="color: #ffaa00; font-size: 18px;"></i>
+                            </div>
+                            <span style="font-size: 0.75rem; color: var(--text-secondary);">Map</span>
+                        </div>
+                        
+                        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                            <a href="admin.html" class="dash-icon" aria-label="Settings" style="cursor: pointer; text-decoration: none;">
+                                <i class="fas fa-cog" style="color: #ffaa00; font-size: 18px;"></i>
+                            </a>
+                            <span style="font-size: 0.75rem; color: var(--text-secondary);">Settings</span>
+                        </div>
 
-                    <div style="margin-top: 30px; display: flex; gap: 15px; align-items: center;">
-                        <div class="dash-icon" onclick="document.getElementById('map-modal').style.display='flex'"
-                            style="background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.2);"
-                            title="View Map">
-                            <img src="https://upload.wikimedia.org/wikipedia/commons/a/aa/Google_Maps_icon_%282020%29.svg"
-                                alt="Map" style="width: 22px; height: 22px;">
-                        </div>
-                        <div class="dash-icon" onclick="window.location.href='admin.html'"
-                            style="font-size: 1.2rem; background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.2);"
-                            title="Settings">
-                            ⚙️
-                        </div>
                     </div>
                 </div>
             </div>
+
+            <!-- Feedbacks Section -->
+            <div id="feedback-testimonials" style="margin-top: 60px; display: none;">
+                <h3 class="professional-heading title" style="text-align: center; margin-bottom: 30px;">What Our Clients
+                    Say</h3>
+                <div id="feedback-grid"
+                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                    <!-- Feedbacks will be dynamically injected here -->
+                </div>
+            </div>
+
         </div>
     </section>
 

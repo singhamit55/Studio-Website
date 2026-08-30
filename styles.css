@@ -606,8 +606,8 @@ body {
 /* Contact Section */
 .contact-section {
     background-image: url('Image/contact-bg-Photoroom.png');
-    background-size: cover;
-    background-position: center;
+    background-size: contain;
+    background-position: right center;
     background-repeat: no-repeat;
     position: relative;
 }

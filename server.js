@@ -36,6 +36,24 @@ const db = new sqlite3.Database(path.join(__dirname, 'database.sqlite'), (err) =
                 location TEXT,
                 notes TEXT,
                 package TEXT,
+                status TEXT DEFAULT 'Pending',
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+            )`);
+
+            // Migrate old DB to include status
+            db.run(`ALTER TABLE bookings ADD COLUMN status TEXT DEFAULT 'Pending'`, (err) => {
+                // Ignore error if column already exists
+            });
+            
+            db.run(`CREATE TABLE IF NOT EXISTS feedbacks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                email TEXT NOT NULL,
+                subject TEXT,
+                rating TEXT,
+                feedback_text TEXT,
+                improvement TEXT,
+                follow_up TEXT,
                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP
             )`);
 
@@ -59,7 +77,18 @@ const db = new sqlite3.Database(path.join(__dirname, 'database.sqlite'), (err) =
                     stmt.run('price_premium', '₹50,000');
                     stmt.run('tagline_premium', 'Comprehensive full-day coverage and cinematic video.');
                     stmt.run('features_premium', 'Full-Day Coverage\n2 Photographers\n500+ Edited Photos\nPremium Album\nCinematic Editing\nHighlight + Cinematic Video');
+                    
+                    stmt.run('admin_password', 'admin');
+                    stmt.run('admin_phone', '9807154274'); // Default owner phone number
                     stmt.finalize();
+                } else {
+                    // Ensure admin_password and admin_phone exist for older DBs
+                    db.get("SELECT value FROM settings WHERE key = 'admin_password'", (err, row) => {
+                        if (!row) db.run("INSERT INTO settings (key, value) VALUES ('admin_password', 'admin')");
+                    });
+                    db.get("SELECT value FROM settings WHERE key = 'admin_phone'", (err, row) => {
+                        if (!row) db.run("INSERT INTO settings (key, value) VALUES ('admin_phone', '9807154274')");
+                    });
                 }
             });
 
@@ -87,11 +116,15 @@ const db = new sqlite3.Database(path.join(__dirname, 'database.sqlite'), (err) =
 // Custom Auth Middleware
 const authMiddleware = (req, res, next) => {
     const pwd = req.headers['x-admin-password'];
-    if (pwd === ADMIN_PASSWORD) {
-        next();
-    } else {
-        res.status(401).json({ error: 'Not allowed.' });
-    }
+    
+    db.get("SELECT value FROM settings WHERE key = 'admin_password'", (err, row) => {
+        const storedPassword = row ? row.value : 'admin'; // fallback just in case
+        if (pwd === storedPassword) {
+            next();
+        } else {
+            res.status(401).json({ error: 'Not allowed.' });
+        }
+    });
 };
 
 // Set up Multer for handling file uploads
@@ -105,7 +138,21 @@ const storage = multer.diskStorage({
     }
 });
 
-const upload = multer({ storage: storage });
+const fileFilter = (req, file, cb) => {
+    // Only allow specific image types
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    if (allowedTypes.includes(file.mimetype)) {
+        cb(null, true);
+    } else {
+        cb(new Error('Invalid file type. Only JPG, PNG, WEBP, and GIF are allowed.'), false);
+    }
+};
+
+const upload = multer({ 
+    storage: storage,
+    fileFilter: fileFilter,
+    limits: { fileSize: 10 * 1024 * 1024 } // 10MB limit
+});
 
 app.use(express.json());
 app.use(express.static(__dirname));
@@ -196,7 +243,13 @@ app.delete('/api/gallery/:id', authMiddleware, (req, res) => {
             return res.status(404).json({ error: 'Image not found.' });
         }
         
-        const imagePath = path.join(__dirname, row.src);
+        // Ensure path traversal is impossible by strictly checking the absolute path
+        const imageDir = path.resolve(__dirname, 'Image');
+        const imagePath = path.resolve(__dirname, row.src);
+        
+        if (!imagePath.startsWith(imageDir)) {
+            return res.status(403).json({ error: 'Forbidden' });
+        }
         
         // Delete from DB
         db.run("DELETE FROM gallery WHERE id = ?", [id], (err) => {
@@ -212,6 +265,14 @@ app.delete('/api/gallery/:id', authMiddleware, (req, res) => {
     });
 });
 
+// API Endpoint: Get all bookings (Protected)
+app.get('/api/bookings', authMiddleware, (req, res) => {
+    db.all("SELECT * FROM bookings ORDER BY created_at DESC", [], (err, rows) => {
+        if (err) return res.status(500).json({ error: 'Database error' });
+        res.json(rows);
+    });
+});
+
 // API Endpoint: Submit a booking
 app.post('/api/book', (req, res) => {
     const { name, email, phone, eventClass, eventDate, location, notes, package: pkg } = req.body;
@@ -220,12 +281,106 @@ app.post('/api/book', (req, res) => {
         return res.status(400).json({ error: 'Name, email, and phone are required.' });
     }
 
-    const stmt = "INSERT INTO bookings (name, email, phone, event_class, event_date, location, notes, package) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+    const stmt = "INSERT INTO bookings (name, email, phone, event_class, event_date, location, notes, package, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Pending')";
     db.run(stmt, [name, email, phone, eventClass, eventDate, location, notes, pkg], function(err) {
         if (err) return res.status(500).json({ error: 'Failed to save booking.' });
         res.json({ message: 'Booking successful', id: this.lastID });
     });
 });
+
+// API Endpoint: Update booking status (Protected)
+app.put('/api/bookings/:id/status', authMiddleware, (req, res) => {
+    const { status } = req.body;
+    db.run("UPDATE bookings SET status = ? WHERE id = ?", [status, req.params.id], function(err) {
+        if (err) return res.status(500).json({ error: 'Failed to update status' });
+        res.json({ success: true });
+    });
+});
+
+// API Endpoint: Delete booking (Protected)
+app.delete('/api/bookings/:id', authMiddleware, (req, res) => {
+    db.run("DELETE FROM bookings WHERE id = ?", [req.params.id], function(err) {
+        if (err) return res.status(500).json({ error: 'Failed to delete booking' });
+        res.json({ success: true });
+    });
+});
+
+// API Endpoint: Submit Feedback
+app.post('/api/feedback', (req, res) => {
+    const { name, email, subject, rating, feedbackText, improvement, followUp } = req.body;
+    
+    if (!name || !email || !feedbackText) {
+        return res.status(400).json({ error: 'Name, email, and feedback are required.' });
+    }
+
+    const stmt = "INSERT INTO feedbacks (name, email, subject, rating, feedback_text, improvement, follow_up) VALUES (?, ?, ?, ?, ?, ?, ?)";
+    db.run(stmt, [name, email, subject, rating, feedbackText, improvement, followUp], function(err) {
+        if (err) return res.status(500).json({ error: 'Failed to save feedback.' });
+        res.json({ message: 'Feedback submitted successfully', id: this.lastID });
+    });
+});
+
+// API Endpoint: Get Recent Feedbacks
+app.get('/api/feedbacks', (req, res) => {
+    db.all("SELECT name, rating, feedback_text, created_at FROM feedbacks ORDER BY created_at DESC LIMIT 10", [], (err, rows) => {
+        if (err) return res.status(500).json({ error: 'Failed to fetch feedbacks.' });
+        res.json(rows);
+    });
+});
+
+// --- OTP Mock Flow ---
+const otpCache = {}; // Simple in-memory cache { phone: otp }
+
+app.post('/api/auth/send-otp', (req, res) => {
+    const { phone } = req.body;
+    if (!phone) return res.status(400).json({ error: 'Phone number is required.' });
+    
+    // Check if phone matches admin_phone in DB
+    db.get("SELECT value FROM settings WHERE key = 'admin_phone'", (err, row) => {
+        const adminPhone = row ? row.value : '9807154274';
+        
+        if (phone !== adminPhone) {
+            return res.status(401).json({ error: 'This mobile number is not registered as the owner.' });
+        }
+        
+        // Generate a 4 digit mock OTP
+        const otp = Math.floor(1000 + Math.random() * 9000).toString();
+        otpCache[phone] = otp;
+        
+        // Simulate sending OTP
+        console.log(`[MOCK SMS] Sent OTP ${otp} to phone ${phone}`);
+        res.json({ message: 'OTP sent successfully', mockOtp: otp });
+    });
+});
+
+app.post('/api/auth/verify-otp', (req, res) => {
+    const { phone, otp } = req.body;
+    if (!phone || !otp) return res.status(400).json({ error: 'Phone and OTP are required.' });
+    
+    if (otpCache[phone] === otp) {
+        res.json({ message: 'OTP verified successfully' });
+    } else {
+        res.status(400).json({ error: 'Invalid or expired OTP.' });
+    }
+});
+
+app.post('/api/auth/reset-password', (req, res) => {
+    const { phone, otp, newPassword } = req.body;
+    if (!phone || !otp || !newPassword) return res.status(400).json({ error: 'Missing required fields.' });
+    
+    if (otpCache[phone] === otp) {
+        // Update password in DB
+        db.run("UPDATE settings SET value = ? WHERE key = 'admin_password'", [newPassword], function(err) {
+            if (err) return res.status(500).json({ error: 'Failed to update password.' });
+            
+            delete otpCache[phone]; // Clear OTP
+            res.json({ message: 'Password reset successfully' });
+        });
+    } else {
+        res.status(400).json({ error: 'Invalid OTP.' });
+    }
+});
+// ---------------------
 
 // Start the server
 app.listen(PORT, () => {

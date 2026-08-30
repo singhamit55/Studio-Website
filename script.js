@@ -63,6 +63,62 @@ document.addEventListener('DOMContentLoaded', () => {
         futureDate.setDate(futureDate.getDate() + 14);
         dateInput.value = futureDate.toISOString().split('T')[0];
     }
+    
+    // XSS Prevention Utility
+    function escapeHTML(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    // Load Feedbacks on Index Page
+    const feedbackGrid = document.getElementById('feedback-grid');
+    if (feedbackGrid) {
+        fetch('/api/feedbacks')
+            .then(res => res.json())
+            .then(feedbacks => {
+                if (feedbacks && feedbacks.length > 0) {
+                    document.getElementById('feedback-testimonials').style.display = 'block';
+                    feedbacks.forEach(fb => {
+                        const stars = parseInt(fb.rating) || 5;
+                        let starsHtml = '';
+                        for(let i=0; i<5; i++) {
+                            starsHtml += `<i class="${i < stars ? 'fas' : 'far'} fa-star" style="color: var(--accent);"></i>`;
+                        }
+                        
+                        const date = new Date(fb.created_at).toLocaleDateString();
+                        
+                        const card = document.createElement('div');
+                        card.style.background = 'rgba(255,255,255,0.03)';
+                        card.style.border = '1px solid rgba(220,163,80,0.1)';
+                        card.style.borderRadius = '16px';
+                        card.style.padding = '24px';
+                        card.style.display = 'flex';
+                        card.style.flexDirection = 'column';
+                        card.style.gap = '15px';
+                        
+                        card.innerHTML = `
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div style="display: flex; gap: 4px; font-size: 0.9rem;">
+                                    ${starsHtml}
+                                </div>
+                                <span style="color: var(--text-muted); font-size: 0.8rem;">${date}</span>
+                            </div>
+                            <p style="color: #fff; font-size: 0.95rem; line-height: 1.6; font-style: italic;">"${escapeHTML(fb.feedback_text)}"</p>
+                            <div style="margin-top: auto; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 15px;">
+                                <strong style="color: var(--accent); font-size: 0.9rem;">${escapeHTML(fb.name)}</strong>
+                            </div>
+                        `;
+                        feedbackGrid.appendChild(card);
+                    });
+                }
+            })
+            .catch(err => console.error('Failed to load feedbacks:', err));
+    }
 });
 
 // Booking Page Logic
@@ -78,12 +134,7 @@ function selectTier(name, price, cardElement) {
     }
 }
 
-function handleBooking() {
-    const summaryName = document.getElementById('summary-name');
-    if (summaryName) {
-        alert(`Thank you! Your inquiry for ${summaryName.textContent} has been initiated.`);
-    }
-}
+// Removed duplicate handleBooking
 
 // Tab Logic
 function openAboutTab(evt, tabName) {

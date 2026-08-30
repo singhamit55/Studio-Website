@@ -10,6 +10,9 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
         rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/dark.css">
     <style>
         :root {
             --bg-main: #0c0f17;
@@ -47,6 +50,65 @@
             position: relative;
             line-height: 1.6;
             padding-bottom: 60px;
+        }
+
+        /* Horizontal Navigation */
+        .horizontal-nav {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            gap: 40px;
+            margin: 60px auto 20px;
+            max-width: 600px;
+        }
+
+        .horizontal-nav .timeline-line {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 1px;
+            background: rgba(255, 170, 0, 0.3);
+            z-index: 0;
+        }
+
+        .nav-icon {
+            position: relative;
+            z-index: 1;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 170, 0, 0.5);
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: rgba(255, 170, 0, 0.7);
+            font-size: 20px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(255, 170, 0, 0.2);
+        }
+
+        .nav-icon:hover, .nav-icon.active {
+            box-shadow: 0 0 25px rgba(255, 170, 0, 0.6);
+            transform: scale(1.1);
+            color: #ffaa00;
+            border-color: rgba(255, 170, 0, 0.8);
+        }
+
+        @media (max-width: 900px) {
+            .horizontal-nav {
+                gap: 20px;
+            }
+            .nav-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
+            }
         }
 
         /* Ambient Background Glows */
@@ -472,6 +534,10 @@
         }
 
         @media (max-width: 900px) {
+            .navbar {
+                padding: 14px 5%;
+            }
+
             .pricing-grid {
                 grid-template-columns: 1fr;
             }
@@ -593,8 +659,7 @@
 
         <div class="booking-section">
             <h2 class="section-title">Reserve Your Date</h2>
-            <p class="section-desc">Complete your reservation details. Our production team will connect within 24 hours
-                to confirm itinerary details.</p>
+            <p class="section-desc">Select an available date and complete your reservation details.</p>
 
             <div class="form-grid">
                 <div class="form-group">
@@ -621,7 +686,10 @@
                 </div>
                 <div class="form-group">
                     <label>Event Date</label>
-                    <input type="date" id="event-date" />
+                    <div style="position: relative; display: flex; align-items: center;">
+                        <input type="text" id="event-date" placeholder="DD/MM/YYYY" style="width: 100%; padding-right: 40px;" />
+                        <i class="far fa-calendar-alt" style="position: absolute; right: 15px; color: #ffffff; font-size: 1.1rem; pointer-events: none; opacity: 0.8;"></i>
+                    </div>
                 </div>
                 <div class="form-group">
                     <label>Event Location / Venue</label>
@@ -639,15 +707,123 @@
                 <button type="button" class="submit-cta" onclick="handleBooking()">Reserve Visual Team</button>
             </div>
         </div>
+
+        <div class="horizontal-nav" style="position: relative;">
+            <div class="timeline-line"></div>
+            <a href="index.html" class="nav-icon" title="Home"><i class="fas fa-home"></i></a>
+            
+            <div style="position: relative; display: flex; justify-content: center;">
+                <a href="javascript:void(0)" class="nav-icon active" title="Booking Calendar" onclick="toggleCalendarPopup()"><i class="far fa-calendar-alt"></i></a>
+                
+                <!-- Calendar Popup -->
+                <div id="calendarPopup" style="display: none; position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%); width: 320px; background: rgba(15, 15, 20, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(255, 170, 0, 0.3); border-radius: 20px; padding: 24px; box-shadow: 0 10px 40px rgba(0,0,0,0.8), inset 0 0 15px rgba(255,170,0,0.05); z-index: 200;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <button id="prevMonth" style="background:none; border:none; color:var(--accent); font-size:1.2rem; cursor:pointer; padding: 5px;">&larr;</button>
+                        <h3 id="calendarMonth" style="font-family: var(--font-body); font-weight: 700; color: #fff; font-size: 1.1rem; margin: 0;">January 2026</h3>
+                        <button id="nextMonth" style="background:none; border:none; color:var(--accent); font-size:1.2rem; cursor:pointer; padding: 5px;">&rarr;</button>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; text-align: center; color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 12px; font-weight: 500;">
+                        <div>Su</div><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div>
+                    </div>
+                    <div id="calendarGrid" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; text-align: center;">
+                        <!-- Calendar days injected here -->
+                    </div>
+                </div>
+            </div>
+
+            <a href="feedback.html" class="nav-icon" title="Feedback"><i class="far fa-heart"></i></a>
+            <a href="introduction.html" class="nav-icon" title="About"><i class="far fa-user"></i></a>
+        </div>
     </div>
 
     <script>
-        // Set default date picker to upcoming weekend
+        // Calendar Logic for popup
         const dateInput = document.getElementById('event-date');
-        const futureDate = new Date();
-        futureDate.setDate(futureDate.getDate() + 14);
-        dateInput.value = futureDate.toISOString().split('T')[0];
+        const popup = document.getElementById('calendarPopup');
+        let currentMonth = 0; // 0 = Jan, 11 = Dec
+        const currentYear = 2026;
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        
+        function toggleCalendarPopup() {
+            if (popup.style.display === "none") {
+                popup.style.display = "block";
+                renderCalendar();
+            } else {
+                popup.style.display = "none";
+            }
+        }
 
+        // Close when clicking outside
+        document.addEventListener('click', function(event) {
+            const isClickInside = popup.contains(event.target) || event.target.closest('.nav-icon.active');
+            if (!isClickInside && popup.style.display === 'block') {
+                popup.style.display = 'none';
+            }
+        });
+
+        function renderCalendar() {
+            document.getElementById('calendarMonth').textContent = monthNames[currentMonth] + ' ' + currentYear;
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+            
+            const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            
+            for (let i = 0; i < firstDay; i++) {
+                const empty = document.createElement('div');
+                grid.appendChild(empty);
+            }
+            
+            for (let i = 1; i <= daysInMonth; i++) {
+                const day = document.createElement('div');
+                day.textContent = i;
+                day.style.padding = "8px 0";
+                day.style.borderRadius = "8px";
+                day.style.cursor = "pointer";
+                day.style.color = "#fff";
+                day.style.background = "rgba(255,255,255,0.05)";
+                day.style.transition = "all 0.2s";
+                day.style.fontSize = "0.95rem";
+                
+                const dateStr = String(i).padStart(2, '0') + '/' + String(currentMonth + 1).padStart(2, '0') + '/' + currentYear;
+                
+                if (dateInput.value === dateStr) {
+                    day.style.background = "var(--accent)";
+                    day.style.color = "#000";
+                    day.style.fontWeight = "bold";
+                    day.style.boxShadow = "0 0 10px rgba(255,170,0,0.4)";
+                }
+                
+                day.addEventListener('click', () => {
+                    dateInput.value = dateStr;
+                    renderCalendar();
+                    setTimeout(() => { popup.style.display = 'none'; }, 200);
+                });
+                
+                day.addEventListener('mouseover', () => {
+                    if (dateInput.value !== dateStr) day.style.background = "rgba(255,255,255,0.1)";
+                });
+                day.addEventListener('mouseout', () => {
+                    if (dateInput.value !== dateStr) day.style.background = "rgba(255,255,255,0.05)";
+                });
+
+                grid.appendChild(day);
+            }
+        }
+        
+        document.getElementById('prevMonth').addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (currentMonth > 0) { currentMonth--; renderCalendar(); }
+        });
+        document.getElementById('nextMonth').addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (currentMonth < 11) { currentMonth++; renderCalendar(); }
+        });
+
+        // Set default date picker to upcoming weekend in 2026
+        dateInput.value = '15/01/2026';
+        currentMonth = 0;
+        
         let selectedPackage = "Standard"; // default
         let priceBasicVal = '₹15,000';
         let priceStandardVal = '₹30,000';
@@ -752,6 +928,14 @@
     </script>
     <script src="script.js"></script>
 
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script>
+        flatpickr("#event-date", {
+            dateFormat: "d/m/Y",
+            minDate: "today",
+            disableMobile: true
+        });
+    </script>
 </body>
 
 </html>

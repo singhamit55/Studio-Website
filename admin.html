@@ -128,11 +128,16 @@
         <div class="logo" style="display: flex; align-items: center;">
             <img src="Image/logo.png" alt="Aryan Studio Logo" style="height: 75px; width: auto; object-fit: contain;">
         </div>
-        <ul class="nav-links" style="display: flex; align-items: center; gap: 20px;">
-            <li><a href="index.html" style="background: #ffaa00; color: #000; padding: 10px 25px; border-radius: 30px; font-weight: bold; text-decoration: none;">Back</a></li>
-            <li id="logout-container" style="display: none;"><button class="logout-btn" onclick="logout()">Logout</button></li>
-        </ul>
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <a href="index.html" style="display: inline-flex; align-items: center; gap: 8px; color: #dca350; text-decoration: none; font-weight: 600; font-size: 1rem; padding: 10px 20px; border: 1px solid rgba(220, 163, 80, 0.3); border-radius: 8px; background: rgba(0, 0, 0, 0.5); transition: all 0.3s ease;" onmouseover="this.style.background='rgba(220, 163, 80, 0.1)'; this.style.transform='translateX(-5px)'" onmouseout="this.style.background='rgba(0, 0, 0, 0.5)'; this.style.transform='translateX(0)'">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+        </div>
     </nav>
+    
+    <div id="logout-container" style="display: none; position: fixed; bottom: 30px; right: 30px; z-index: 1000;">
+        <button class="logout-btn" onclick="logout()" style="background: rgba(0,0,0,0.8); padding: 12px 25px; border-radius: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">Logout</button>
+    </div>
 
     <section class="admin-section">
         
@@ -146,9 +151,49 @@
                     <label>Password</label>
                     <input type="password" id="password" required placeholder="Enter password">
                 </div>
+                <div style="text-align: right; margin-bottom: 20px;">
+                    <a href="#" onclick="showForgotPassword()" style="color: var(--accent); font-size: 0.9rem; text-decoration: none;">Forgot Password?</a>
+                </div>
                 <button type="submit" class="submit-btn" id="login-btn">Login</button>
                 <div id="login-status" class="status-message"></div>
             </form>
+        </div>
+
+        <!-- Forgot Password View -->
+        <div class="admin-card" id="forgot-password-view" style="display: none;">
+            <h2 class="section-title" style="margin-bottom: 10px; text-align: center; font-size: 1.8rem;">Reset Password</h2>
+            
+            <!-- Step 1: Phone -->
+            <div id="fp-step-1">
+                <p style="text-align: center; color: var(--text-secondary); margin-bottom: 20px;">Enter your mobile number to receive an OTP.</p>
+                <div class="form-group">
+                    <input type="text" id="fp-phone" placeholder="Enter Mobile Number" required>
+                </div>
+                <button type="button" class="submit-btn" onclick="sendOTP()">Send OTP</button>
+            </div>
+
+            <!-- Step 2: OTP -->
+            <div id="fp-step-2" style="display: none;">
+                <p style="text-align: center; color: var(--text-secondary); margin-bottom: 20px;">Enter the OTP sent to your mobile.</p>
+                <div class="form-group">
+                    <input type="text" id="fp-otp" placeholder="Enter OTP" required>
+                </div>
+                <button type="button" class="submit-btn" onclick="verifyOTP()">Confirm OTP</button>
+            </div>
+
+            <!-- Step 3: New Password -->
+            <div id="fp-step-3" style="display: none;">
+                <p style="text-align: center; color: var(--text-secondary); margin-bottom: 20px;">Enter your new password.</p>
+                <div class="form-group">
+                    <input type="password" id="fp-new-password" placeholder="New Password" required>
+                </div>
+                <button type="button" class="submit-btn" onclick="resetPassword()">Reset Password</button>
+            </div>
+
+            <div id="fp-status" class="status-message"></div>
+            <div style="text-align: center; margin-top: 20px;">
+                <a href="#" onclick="showLogin()" style="color: var(--text-secondary); font-size: 0.9rem; text-decoration: none;">← Back to Login</a>
+            </div>
         </div>
 
         <!-- Admin View -->
@@ -158,6 +203,7 @@
             <div class="admin-tabs" style="display: flex; gap: 20px; margin-bottom: 30px;">
                 <button onclick="switchTab('upload')" id="tab-upload" style="background: #ffaa00; color: #000; border: none; padding: 10px 30px; border-radius: 30px; cursor: pointer; font-weight: bold; font-family: 'Plus Jakarta Sans', sans-serif;">Upload Image</button>
                 <button onclick="switchTab('settings')" id="tab-settings" style="background: transparent; color: #ffaa00; border: 1px solid #ffaa00; padding: 10px 30px; border-radius: 30px; cursor: pointer; font-weight: bold; font-family: 'Plus Jakarta Sans', sans-serif;">Package Setting</button>
+                <button onclick="switchTab('bookings')" id="tab-bookings" style="background: transparent; color: #ffaa00; border: 1px solid #ffaa00; padding: 10px 30px; border-radius: 30px; cursor: pointer; font-weight: bold; font-family: 'Plus Jakarta Sans', sans-serif;">Bookings</button>
             </div>
 
             <!-- Upload Container -->
@@ -242,6 +288,16 @@
             
             </div> <!-- End view-settings -->
             
+            <!-- Bookings Container -->
+            <div id="view-bookings" style="display: none; flex-direction: column; width: 100%; align-items: center;">
+                <div class="admin-card" style="max-width: 1000px; width: 100%;">
+                    <h2 class="section-title" style="margin-bottom: 20px; font-size: 1.8rem; text-align: center;">Recent Bookings</h2>
+                    <div id="admin-bookings-grid" style="display: flex; flex-direction: column; gap: 15px;">
+                        <!-- Bookings injected here -->
+                    </div>
+                </div>
+            </div> <!-- End view-bookings -->
+            
         </div>
 
     </section>
@@ -299,6 +355,7 @@
         function showManageGallery() {
             document.getElementById('view-upload').style.display = 'none';
             document.getElementById('view-settings').style.display = 'none';
+            document.getElementById('view-bookings').style.display = 'none';
             document.getElementById('view-delete').style.display = 'flex';
             
             // Remove active styles from top tabs
@@ -309,39 +366,54 @@
             document.getElementById('tab-settings').style.background = 'transparent';
             document.getElementById('tab-settings').style.color = '#ffaa00';
             document.getElementById('tab-settings').style.border = '1px solid #ffaa00';
+
+            document.getElementById('tab-bookings').style.background = 'transparent';
+            document.getElementById('tab-bookings').style.color = '#ffaa00';
+            document.getElementById('tab-bookings').style.border = '1px solid #ffaa00';
         }
 
         function switchTab(tab) {
             const btnUpload = document.getElementById('tab-upload');
             const btnSettings = document.getElementById('tab-settings');
+            const btnBookings = document.getElementById('tab-bookings');
             const viewUpload = document.getElementById('view-upload');
             const viewSettings = document.getElementById('view-settings');
             const viewDelete = document.getElementById('view-delete');
+            const viewBookings = document.getElementById('view-bookings');
+
+            btnUpload.style.background = 'transparent';
+            btnUpload.style.color = '#ffaa00';
+            btnUpload.style.border = '1px solid #ffaa00';
+            
+            btnSettings.style.background = 'transparent';
+            btnSettings.style.color = '#ffaa00';
+            btnSettings.style.border = '1px solid #ffaa00';
+
+            btnBookings.style.background = 'transparent';
+            btnBookings.style.color = '#ffaa00';
+            btnBookings.style.border = '1px solid #ffaa00';
+
+            viewUpload.style.display = 'none';
+            viewSettings.style.display = 'none';
+            viewDelete.style.display = 'none';
+            viewBookings.style.display = 'none';
 
             if (tab === 'upload') {
                 btnUpload.style.background = '#ffaa00';
                 btnUpload.style.color = '#000';
                 btnUpload.style.border = 'none';
-                
-                btnSettings.style.background = 'transparent';
-                btnSettings.style.color = '#ffaa00';
-                btnSettings.style.border = '1px solid #ffaa00';
-
                 viewUpload.style.display = 'flex';
-                viewSettings.style.display = 'none';
-                viewDelete.style.display = 'none';
             } else if (tab === 'settings') {
                 btnSettings.style.background = '#ffaa00';
                 btnSettings.style.color = '#000';
                 btnSettings.style.border = 'none';
-                
-                btnUpload.style.background = 'transparent';
-                btnUpload.style.color = '#ffaa00';
-                btnUpload.style.border = '1px solid #ffaa00';
-
                 viewSettings.style.display = 'flex';
-                viewUpload.style.display = 'none';
-                viewDelete.style.display = 'none';
+            } else if (tab === 'bookings') {
+                btnBookings.style.background = '#ffaa00';
+                btnBookings.style.color = '#000';
+                btnBookings.style.border = 'none';
+                viewBookings.style.display = 'flex';
+                loadAdminBookings();
             }
         }
 
@@ -349,12 +421,124 @@
             loginView.style.display = 'block';
             adminView.style.display = 'none';
             logoutContainer.style.display = 'none';
+            document.getElementById('forgot-password-view').style.display = 'none';
+            
+            // Reset FP flow
+            document.getElementById('fp-step-1').style.display = 'block';
+            document.getElementById('fp-step-2').style.display = 'none';
+            document.getElementById('fp-step-3').style.display = 'none';
+            document.getElementById('fp-phone').value = '';
+            document.getElementById('fp-otp').value = '';
+            document.getElementById('fp-new-password').value = '';
+            document.getElementById('fp-status').textContent = '';
         }
 
         function logout() {
             localStorage.removeItem('adminToken');
             showLogin();
         }
+
+        // --- Forgot Password Flow ---
+        function showForgotPassword() {
+            loginView.style.display = 'none';
+            document.getElementById('forgot-password-view').style.display = 'block';
+        }
+
+        async function sendOTP() {
+            const phone = document.getElementById('fp-phone').value;
+            const status = document.getElementById('fp-status');
+            
+            if (!phone) {
+                status.innerHTML = '<span class="error">Enter mobile number</span>';
+                return;
+            }
+            
+            status.innerHTML = 'Sending...';
+            try {
+                const res = await fetch('/api/auth/send-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone })
+                });
+                
+                const data = await res.json();
+                if (res.ok) {
+                    status.innerHTML = '<span class="success">OTP Sent! Check server logs for mock OTP.</span>';
+                    // Show mock OTP in alert for easy testing
+                    alert(`[MOCK SMS] Your OTP is: ${data.mockOtp}`);
+                    
+                    document.getElementById('fp-step-1').style.display = 'none';
+                    document.getElementById('fp-step-2').style.display = 'block';
+                } else {
+                    status.innerHTML = `<span class="error">${data.error}</span>`;
+                }
+            } catch (err) {
+                status.innerHTML = '<span class="error">Network error.</span>';
+            }
+        }
+
+        async function verifyOTP() {
+            const phone = document.getElementById('fp-phone').value;
+            const otp = document.getElementById('fp-otp').value;
+            const status = document.getElementById('fp-status');
+            
+            if (!otp) {
+                status.innerHTML = '<span class="error">Enter OTP</span>';
+                return;
+            }
+            
+            status.innerHTML = 'Verifying...';
+            try {
+                const res = await fetch('/api/auth/verify-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone, otp })
+                });
+                
+                const data = await res.json();
+                if (res.ok) {
+                    status.innerHTML = '<span class="success">Verified!</span>';
+                    document.getElementById('fp-step-2').style.display = 'none';
+                    document.getElementById('fp-step-3').style.display = 'block';
+                } else {
+                    status.innerHTML = `<span class="error">${data.error}</span>`;
+                }
+            } catch (err) {
+                status.innerHTML = '<span class="error">Network error.</span>';
+            }
+        }
+
+        async function resetPassword() {
+            const phone = document.getElementById('fp-phone').value;
+            const otp = document.getElementById('fp-otp').value;
+            const newPassword = document.getElementById('fp-new-password').value;
+            const status = document.getElementById('fp-status');
+            
+            if (!newPassword) {
+                status.innerHTML = '<span class="error">Enter new password</span>';
+                return;
+            }
+            
+            status.innerHTML = 'Resetting...';
+            try {
+                const res = await fetch('/api/auth/reset-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone, otp, newPassword })
+                });
+                
+                const data = await res.json();
+                if (res.ok) {
+                    status.innerHTML = '<span class="success">Password reset successfully!</span>';
+                    setTimeout(() => showLogin(), 2000);
+                } else {
+                    status.innerHTML = `<span class="error">${data.error}</span>`;
+                }
+            } catch (err) {
+                status.innerHTML = '<span class="error">Network error.</span>';
+            }
+        }
+        // ------------------------------
 
         // Handle Login
         document.getElementById('login-form').addEventListener('submit', async (e) => {
@@ -503,6 +687,104 @@
                 });
             } catch (e) {
                 console.error("Failed to load admin gallery", e);
+            }
+        }
+
+        // XSS Prevention Utility
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Load and Render Admin Bookings
+        async function loadAdminBookings() {
+            try {
+                const res = await fetch('/api/bookings', {
+                    headers: { 'X-Admin-Password': localStorage.getItem('adminToken') }
+                });
+                const items = await res.json();
+                const grid = document.getElementById('admin-bookings-grid');
+                grid.innerHTML = '';
+                
+                if(items.length === 0) {
+                    grid.innerHTML = '<p style="color: #999; text-align: center;">No bookings received yet.</p>';
+                    return;
+                }
+
+                items.forEach(item => {
+                    const div = document.createElement('div');
+                    div.style = 'background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 20px; text-align: left;';
+                    div.innerHTML = `
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
+                            <div>
+                                <h3 style="color: #ffaa00; margin: 0; font-size: 1.2rem;">${escapeHTML(item.name)}</h3>
+                                <p style="color: #aaa; margin: 5px 0 0; font-size: 0.9rem;"><i class="fas fa-envelope"></i> ${escapeHTML(item.email)} | <i class="fas fa-phone"></i> ${escapeHTML(item.phone)}</p>
+                            </div>
+                            <div style="text-align: right;">
+                                <span style="background: rgba(255,170,0,0.1); color: #ffaa00; padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; border: 1px solid rgba(255,170,0,0.3); margin-bottom: 5px; display: inline-block;">${item.package} Package</span>
+                                ${item.status === 'Approved' ? `<span style="background: rgba(0,255,0,0.1); color: #00ff00; padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; border: 1px solid rgba(0,255,0,0.3); margin-left: 5px; display: inline-block;">Approved</span>` : `<span style="background: rgba(255,255,255,0.1); color: #fff; padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; border: 1px solid rgba(255,255,255,0.3); margin-left: 5px; display: inline-block;">Pending</span>`}
+                                <p style="color: #777; margin: 5px 0 0; font-size: 0.8rem;">Submitted: ${new Date(item.created_at).toLocaleString()}</p>
+                            </div>
+                        </div>
+                        <hr style="border: none; border-top: 1px dashed rgba(255,255,255,0.1); margin: 15px 0;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; color: #ddd; font-size: 0.9rem;">
+                            <div><strong style="color: var(--text-secondary);">Event Date:</strong><br>${escapeHTML(item.event_date) || 'N/A'}</div>
+                            <div><strong style="color: var(--text-secondary);">Event Type:</strong><br>${escapeHTML(item.event_class) || 'N/A'}</div>
+                            <div style="grid-column: span 2;"><strong style="color: var(--text-secondary);">Location:</strong><br>${escapeHTML(item.location) || 'N/A'}</div>
+                            <div style="grid-column: span 2;"><strong style="color: var(--text-secondary);">Notes:</strong><br>${escapeHTML(item.notes) || 'None'}</div>
+                        </div>
+                        <div style="margin-top: 15px; display: flex; gap: 10px; justify-content: flex-end;">
+                            ${item.status !== 'Approved' ? `<button onclick="approveBooking(${item.id})" style="background: #28a745; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 0.9rem;">Approve</button>` : ''}
+                            <button onclick="deleteBooking(${item.id})" style="background: #dc3545; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 0.9rem;">Delete</button>
+                        </div>
+                    `;
+                    grid.appendChild(div);
+                });
+            } catch (e) {
+                console.error("Failed to load bookings", e);
+            }
+        }
+
+        async function approveBooking(id) {
+            if(!confirm("Are you sure you want to approve this booking?")) return;
+            try {
+                const res = await fetch(`/api/bookings/${id}/status`, {
+                    method: 'PUT',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'X-Admin-Password': localStorage.getItem('adminToken') 
+                    },
+                    body: JSON.stringify({ status: 'Approved' })
+                });
+                if (res.ok) {
+                    loadAdminBookings();
+                } else {
+                    alert("Failed to approve booking.");
+                }
+            } catch (e) {
+                console.error("Error approving booking", e);
+            }
+        }
+
+        async function deleteBooking(id) {
+            if(!confirm("Are you sure you want to delete this booking permanently?")) return;
+            try {
+                const res = await fetch(`/api/bookings/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'X-Admin-Password': localStorage.getItem('adminToken') }
+                });
+                if (res.ok) {
+                    loadAdminBookings();
+                } else {
+                    alert("Failed to delete booking.");
+                }
+            } catch (e) {
+                console.error("Error deleting booking", e);
             }
         }
 
